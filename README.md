@@ -64,10 +64,11 @@ Open Shellverse with **SUPER + CTRL + ALT + U**.
 | Arrows, Enter | Choose and switch shell |
 | 1–6 | Quick switch |
 | Tab | Next page |
-| R | Re-check updates |
+| R | Remove the running shell (Shells page), re-check (Updates page) |
+| Shift + R | Reload Shellverse |
 | Esc | Close |
 
-The last shell is restored at login. Shell icons are optional: add `<id>.png` to `~/.config/shellverse/icons/`.
+The last shell is restored at login. Shell and tab icons are included. To replace one, put your own PNG with the same name in `~/.config/shellverse/icons/`.
 
 ## Not included
 Your personal binds, appearance, wallpapers, plugins, GPU drivers, apps, and personal tools that no shell needs. Network settings are not changed.

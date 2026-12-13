@@ -64,6 +64,7 @@ Open Shellverse with **SUPER + CTRL + ALT + U**.
 | Arrows, Enter | Choose and switch shell |
 | 1–6 | Quick switch |
 | Tab | Next page |
+| Updates, Binds, Appearance | Up/Down select, Left/Right change button or value, Enter run or edit |
 | R | Remove the running shell (Shells page), re-check (Updates page) |
 | Shift + R | Reload Shellverse |
 | Esc | Close |

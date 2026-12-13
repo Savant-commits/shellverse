@@ -39,3 +39,10 @@ save("binds/programs.lua", 'return { mainMod = "SUPER" }\n')
 for n in ['Theme.qml', 'ShellGrid.qml', 'VerseSettings.qml']:
     save(n, pick(HOME / ".config/quickshell/shellverse" / n))
 save("settings.py", pick(HOME / ".config/shellverse/settings.py"))
+
+import shutil
+save("NavTab.qml", pick(HOME / ".config/quickshell/shellverse/NavTab.qml"))
+(OUT / "icons").mkdir(parents=True, exist_ok=True)
+for icon in (HOME / ".config/shellverse/icons").glob("*.png"):
+    shutil.copy2(icon, OUT / "icons" / icon.name)
+    print("packed icons/" + icon.name)

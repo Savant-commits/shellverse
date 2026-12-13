@@ -179,6 +179,9 @@ def install_files(done):
     f = HERE / "files"
     write(HOME / ".config/tomsui/tomsui.py", (f / "tomsui.py").read_text())
     write(HYPR / "scripts/shell-update.py", (f / "shell-update.py").read_text())
+    for n in ['Theme.qml', 'ShellGrid.qml', 'TomSettings.qml']:
+        write(HOME / ".config/quickshell/tomsui" / n, (f / n).read_text())
+    write(HOME / ".config/tomsui/settings.py", (f / "settings.py").read_text())
     # Updates page: list only the installed shells
     rows = ", ".join(json.dumps([i, CATALOG[i]["name"]]) for i in done)
     qml, n = re.subn(r"var d = \[\[.*?\]\]\n", lambda m: f"var d = [{rows}]\n",

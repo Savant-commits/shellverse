@@ -36,3 +36,6 @@ for name in ("noctalias", "tide", "caelestia", "dux", "ii"):
     save(f"binds/{name}-binds.lua", scrub(pick(M / f"{name}-binds.lua")))
 save("binds/serpantinum-binds.lua", scrub(pick(M / "serpantinum-binds.lua", M / "serpantinum.lua")))
 save("binds/programs.lua", pick(M / "programs.lua"))
+for n in ['Theme.qml', 'ShellGrid.qml', 'TomSettings.qml']:
+    save(n, pick(HOME / ".config/quickshell/tomsui" / n))
+save("settings.py", pick(HOME / ".config/tomsui/settings.py"))

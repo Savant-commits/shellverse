@@ -1,16 +1,82 @@
-# Tom's UI
+# Shellverse
 
-Install and switch between Noctalia, Illogical Impulse, Tide Island, Caelestia,
-Serpantinum and Dux Shell on Arch Linux + Hyprland (Lua config).
+**One Hyprland desktop, six shells.** Install, switch, update and configure them from a single window.
 
-    sudo pacman -Syu
-    git clone https://github.com/Savant-commits/tomsui.git && cd tomsui
-    ./install.sh --dry-run     # show what would happen
-    ./install.sh               # or: ./install.sh noctalia caelestia
+Created by **Vasanth** ([@Savant-commits](https://github.com/Savant-commits)), a software engineer working across AI systems, trading tools and Linux desktops. Vasanth designed and built Shellverse: the shell switcher, the updater with rollback, the installer and the settings window. Other projects: FridayM2 (a local-first AI assistant for Linux) and Equity Trace (a trading journal). More on the [profile page](https://github.com/Savant-commits/Vasanth).
 
-Open with SUPER+CTRL+ALT+U. The last shell is restored at login.
-Shells are cloned to `~/.local/share/tomsui/shells` at tested versions.
-Replaced config files are saved under `~/.local/state/tomsui/`.
-Network configuration is not touched.
+## Features
+- Switch shells from an icon grid; each shell gets its own keybinds
+- Check, update and roll back the git-based shells
+- Edit general and shell keybinds, with conflict checks
+- Change gaps, borders, rounding, opacity, blur, shadows and animations
+- Three themes: Violet, Graphite, Ocean
 
-Maintainer: run `python3 pack.py` to refresh `files/` from your live setup.
+## Shells and their authors
+Shellverse does not contain any of these shells. The installer downloads each one from its repository, and each stays under its own license. All credit for them belongs to their authors and contributors. Please star and support their work.
+
+| Shell | Author | Source |
+|---|---|---|
+| Noctalia | noctalia-dev; legacy v4 build from DBeidachazi's fork | [noctalia-dev](https://github.com/noctalia-dev/noctalia-shell), [fork used](https://github.com/DBeidachazi/noctalia-shell) |
+| Illogical Impulse | end-4 | [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) |
+| Tide Island | enhaoswen | [enhaoswen/Tide-island](https://github.com/enhaoswen/Tide-island) |
+| Caelestia | caelestia-dots | [caelestia-dots/shell](https://github.com/caelestia-dots/shell) |
+| Serpantinum | ilyamiro | [ilyamiro/serpantinum](https://github.com/ilyamiro/serpantinum) |
+| Dux Shell | duxlabs-dev | [duxlabs-dev/dux-shell](https://github.com/duxlabs-dev/dux-shell) |
+
+Built on [Hyprland](https://hypr.land) and [Quickshell](https://quickshell.org).
+
+## Requirements
+- Arch Linux, a normal user with `sudo`, and internet access
+- Hyprland using the Lua config (`~/.config/hypr/hyprland.lua`). Log in to Hyprland once before installing.
+- Several GB of free disk space and time for source builds
+- In a virtual machine, 3D acceleration enabled
+
+## Install
+```bash
+sudo pacman -Syu
+sudo pacman -S --needed git
+git clone https://github.com/Savant-commits/shellverse.git
+cd shellverse
+./install.sh --dry-run    # preview, changes nothing
+./install.sh              # choose shells from the menu
+```
+If the repository is private, install `github-cli`, run `gh auth login`, then `gh repo clone shellverse`.
+
+To install only some shells: `./install.sh noctalia caelestia`. Ids: `noctalia`, `illogical`, `tide`, `caelestia`, `serpantinum`, `dux`.
+
+The installer adds `yay` if missing, installs the packages the chosen shells need, clones them into `~/.local/share/shellverse/shells` at pinned versions, builds them and writes their keybinds. It is safe to run again after a failure.
+
+### What each shell needs extra
+| Shell | How it is set up |
+|---|---|
+| Noctalia | Runs on `noctalia-qs-legacy-v4` |
+| Illogical Impulse | Copied to `~/.config/quickshell/ii`; adds hypridle, hyprlock, hyprpicker, hyprshot, hyprsunset and related tools |
+| Tide Island | Built with CMake |
+| Caelestia | Built with CMake, with a private `quickshell-git`; adds `caelestia-cli`, `libcava`, `qt6-m3shapes-git` |
+| Serpantinum | Uses the same private `quickshell-git` |
+| Dux Shell | Built with Go; adds `dux-qt-base` |
+
+## Use
+Open Shellverse with **SUPER + CTRL + ALT + U**.
+
+| Key | Action |
+|---|---|
+| Arrows, Enter | Choose and switch shell |
+| 1–6 | Quick switch |
+| Tab | Next page |
+| R | Re-check updates |
+| Esc | Close |
+
+The last shell is restored at login. Shell icons are optional: add `<id>.png` to `~/.config/shellverse/icons/`.
+
+## Not included
+Your personal binds, appearance, wallpapers, plugins, GPU drivers, apps, and personal tools that no shell needs. Network settings are not changed.
+
+## Troubleshooting
+- **A shell fails to install:** fix the first error shown and run `./install.sh <id>` again.
+- **A shell does not start:** check `~/.cache/shell-switcher/<id>.log`.
+- **The window does not open:** run `qs -p ~/.config/quickshell/shellverse/shell.qml` and read the error.
+- **Undo a config change:** replaced files are saved in `~/.local/state/shellverse/`.
+
+## Status
+Developed on the author's Arch machine. A from-scratch install has not been verified yet.

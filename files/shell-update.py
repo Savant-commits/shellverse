@@ -18,7 +18,7 @@ HIST = HOME / ".local/state/shell-updater/history.json"
 CURRENT = HOME / ".config/shell-switcher/current"
 BACKUPS = HOME / ".local/state/shell-updater/backups"
 LOCKFILE = HOME / ".local/state/shell-updater/lock"
-S = str(HOME / ".local/share/tomsui/shells")
+S = str(HOME / ".local/share/shellverse/shells")
 LOCK = threading.Lock()
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 

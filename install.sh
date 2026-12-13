@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tom's UI bootstrap: base tools + AUR helper, then install.py does the rest.
+# Shellverse bootstrap: base tools + AUR helper, then install.py does the rest.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 [[ $EUID -ne 0 ]] || { echo "Run as your normal user, not root."; exit 1; }

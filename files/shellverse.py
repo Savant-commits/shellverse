@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Tom's UI backend.
-  tomsui.py list | status | stop | restore
-  tomsui.py switch <shell>
-  tomsui.py check all|<id>  /  update <id> [--stash]  /  rollback <id> [--stash]
-Shell definitions: ~/.config/tomsui/shells.json (created on first run).
+"""Shellverse backend.
+  shellverse.py list | status | stop | restore
+  shellverse.py switch <shell>
+  shellverse.py check all|<id>  /  update <id> [--stash]  /  rollback <id> [--stash]
+Shell definitions: ~/.config/shellverse/shells.json (created on first run).
 """
 import json, os, subprocess, sys, time
 from pathlib import Path
 
 HOME = Path.home()
-S = str(HOME / ".local/share/tomsui/shells")
-CONF = HOME / ".config/tomsui/shells.json"
+S = str(HOME / ".local/share/shellverse/shells")
+CONF = HOME / ".config/shellverse/shells.json"
 MODULES = HOME / ".config/hypr/modules"
 CURRENT = HOME / ".config/shell-switcher/current"
 LOGS = HOME / ".cache/shell-switcher"
@@ -69,11 +69,11 @@ def quiet(cmd, **kw):
         pass
 
 def kill_strays():
-    """Kill leftover quickshell processes, but never Tom's UI itself."""
+    """Kill leftover quickshell processes, but never Shellverse itself."""
     for name in ("qs", "quickshell"):
         for pid in subprocess.run(["pgrep", "-x", name], capture_output=True, text=True).stdout.split():
             try:
-                if b"tomsui" not in Path(f"/proc/{pid}/cmdline").read_bytes():
+                if b"shellverse" not in Path(f"/proc/{pid}/cmdline").read_bytes():
                     os.kill(int(pid), 15)
             except OSError:
                 pass
@@ -96,7 +96,7 @@ def switch(shells, sid):
     path = os.path.join(cwd or "", program)
     # check first, so a broken target never leaves you with no shell
     if "/" in program and not os.access(path, os.X_OK):
-        quiet(["notify-send", "Tom's UI", f"{shell['name']}: {path} not found"])
+        quiet(["notify-send", "Shellverse", f"{shell['name']}: {path} not found"])
         sys.exit(f"not found or not executable: {path}")
     stop_all(shells)
     binds = MODULES / shell["binds"]
@@ -115,7 +115,7 @@ def switch(shells, sid):
                          stdout=log, stderr=log, start_new_session=True)
     CURRENT.parent.mkdir(parents=True, exist_ok=True)
     CURRENT.write_text(sid + "\n")
-    quiet(["notify-send", "-t", "2000", "Tom's UI", f"Switched to {shell['name']}"])
+    quiet(["notify-send", "-t", "2000", "Shellverse", f"Switched to {shell['name']}"])
 
 def normalize(text):
     key = "".join(c for c in text.lower() if c not in " _-")

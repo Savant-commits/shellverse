@@ -15,5 +15,5 @@ hl.bind("SUPER + backslash", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-disp
 hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p @SHELLS@/Tide-island/local/share/tide-island call tide toggleWeather"))
 hl.bind("SUPER + ALT + C", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p @SHELLS@/Tide-island/local/share/tide-island call tide toggleCalendar"))
 hl.bind("SUPER + period", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p @SHELLS@/Tide-island/local/share/tide-island call island toggle"))
-hl.bind("SUPER + ALT + comma", hl.dsp.exec_cmd("env QML_IMPORT_PATH=@SHELLS@/Tide-island/local/lib/qt6/qml @SHELLS@/Tide-island/local/bin/tide-island-config-app"))
+hl.bind("SUPER + comma", hl.dsp.exec_cmd("env QML_IMPORT_PATH=@SHELLS@/Tide-island/local/lib/qt6/qml @SHELLS@/Tide-island/local/bin/tide-island-config-app"))
 hl.bind("SUPER + ALT + L", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p @SHELLS@/Tide-island/local/share/tide-island call tide lockScreen"))

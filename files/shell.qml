@@ -6,7 +6,7 @@ import Quickshell.Wayland
 ShellRoot {
     id: root
 
-    readonly property string tomsui: Quickshell.env("HOME") + "/.config/tomsui/tomsui.py"
+    readonly property string shellverse: Quickshell.env("HOME") + "/.config/shellverse/shellverse.py"
     
 
     property bool closing: false
@@ -22,12 +22,12 @@ ShellRoot {
     function doSwitch(id) {
         if (busy || switching !== "") return
         switching = id
-        Quickshell.execDetached(["python3", tomsui, "switch", id])
+        Quickshell.execDetached(["python3", shellverse, "switch", id])
         relist.restart()
     }
     Process {
         id: listProc
-        command: ["python3", root.tomsui, "list"]
+        command: ["python3", root.shellverse, "list"]
         stdout: SplitParser { onRead: data => { root.shellList = JSON.parse(data); root.switching = "" } }
     }
     Timer { id: relist; interval: 2500; onTriggered: listProc.running = true }
@@ -38,7 +38,7 @@ ShellRoot {
         if (s === "uptodate") return "#6fcf97"
         if (s === "available") return "#f2c94c"
         if (s === "error" || s === "failed") return "#ff6b6b"
-        return "#9aa0aa"
+        return Theme.dim
     }
 
     function idxOf(id) {
@@ -113,7 +113,7 @@ ShellRoot {
         busy = true
         activeIndex = i
         put(i, { status: "updating", logText: "", errTitle: "", errDetail: "", errFix: "", message: "", warning: "", canStash: false, expanded: true })
-        var cmd = ["python3", tomsui, kind, shells.get(i).sid]
+        var cmd = ["python3", shellverse, kind, shells.get(i).sid]
         if (stash) cmd.push("--stash")
         opProc.command = cmd
         gotEvent = false
@@ -166,7 +166,7 @@ ShellRoot {
                 if (st === "checking" || st === "updating")
                     root.put(i, { status: st === "checking" ? "error" : "failed", expanded: true,
                                   errTitle: "The updater did not start",
-                                  errDetail: root.tomsui,
+                                  errDetail: root.shellverse,
                                   errFix: "Check that this file exists and is executable (chmod +x), or fix the updater path at the top of shell-updater.qml." })
             }
             root.busy = false
@@ -175,14 +175,14 @@ ShellRoot {
 
     Process {
         id: checkProc
-        command: ["python3", root.tomsui, "check", "all"]
+        command: ["python3", root.shellverse, "check", "all"]
         stdout: SplitParser { onRead: data => root.handleEvent(data) }
         onExited: {
             for (var i = 0; i < shells.count; i++)
                 if (shells.get(i).status === "checking")
                     root.put(i, { status: "error", errTitle: "Check did not finish",
                                   errDetail: "shell-update exited without a result.",
-                                  errFix: "Make sure " + root.tomsui + " exists and is executable: install -Dm755 shell-update ~/.local/bin/shell-update" })
+                                  errFix: "Make sure " + root.shellverse + " exists and is executable: install -Dm755 shell-update ~/.local/bin/shell-update" })
             root.busy = false
         }
         onRunningChanged: if (!running) root.busy = false
@@ -215,19 +215,19 @@ ShellRoot {
         radius: 8
         opacity: active ? 1 : 0.4
         border.width: 1
-        border.color: "#30343c"
+        border.color: Theme.line
         scale: ma.pressed ? 0.96 : 1
         Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 100 } }
         color: !active ? "#1d2026"
-               : ma.containsMouse ? (primary ? "#8b8f98" : "#2a2e36")
-               : (primary ? "#686d76" : "#20242b")
+               : ma.containsMouse ? (primary ? Theme.accent : Theme.hover)
+               : (primary ? Theme.accent : Theme.card)
 
         Text {
             id: lbl
             anchors.centerIn: parent
             text: b.text
-            color: "#eeeeef"
+            color: Theme.text
             font.pixelSize: 12
             font.weight: Font.DemiBold
         }
@@ -241,28 +241,21 @@ ShellRoot {
         }
     }
 
-    PanelWindow {
+    FloatingWindow {
         id: window
-        visible: true
-        anchors { top: true; bottom: true; left: true; right: true }
-        color: "transparent"
-
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.closePopup()
-        }
+        title: "Shellverse"
+        implicitWidth: 900
+        implicitHeight: 640
+        minimumSize: Qt.size(820, 580)
+        color: Theme.bg
+        onVisibleChanged: if (!visible) Qt.quit()
 
         Rectangle {
             id: card
-            width: 860
-            height: Math.min(parent.height - 80, 760)
-            anchors.centerIn: parent
-            radius: 22
-            color: "#111318"
+            anchors.fill: parent
+            color: Theme.bg
             border.width: 1
-            border.color: "#30343c"
+            border.color: Theme.line
             opacity: 0
             scale: 0.92
 
@@ -274,7 +267,7 @@ ShellRoot {
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
                 radius: 2
-                color: root.busy ? "#f2c94c" : "#8b8f98"
+                color: root.busy ? "#f2c94c" : Theme.accent
 
                 Behavior on color { ColorAnimation { duration: 200 } }
 
@@ -291,8 +284,8 @@ ShellRoot {
                 height: 62
 
                 Text {
-                    text: "TOM'S UI"
-                    color: "#eeeeef"
+                    text: "SHELLVERSE"
+                    color: Theme.text
                     font.pixelSize: 24
                     font.weight: Font.DemiBold
                 }
@@ -300,8 +293,8 @@ ShellRoot {
                     anchors.top: parent.top
                     anchors.topMargin: 35
                     text: root.forceHint ? "PRESS ESC / CLICK AGAIN TO FORCE CLOSE  (CANCELS THE RUNNING UPDATE)"
-                          : root.busy ? "WORKING  /  DON'T CLOSE THIS WINDOW" : (root.page === 0 ? "SHELLS  /  SWITCH" : "GIT-BASED SHELLS  /  CHECK & UPDATE")
-                    color: root.busy ? "#f2c94c" : "#777c86"
+                          : root.busy ? "WORKING  /  DON'T CLOSE THIS WINDOW" : ["SHELLS  /  SWITCH", "CHECK & UPDATE", "KEYBINDS", "APPEARANCE"][root.page]
+                    color: root.busy ? "#f2c94c" : Theme.dim
                     Behavior on color { ColorAnimation { duration: 150 } }
                     font.pixelSize: 10
                     font.letterSpacing: 1.5
@@ -313,7 +306,7 @@ ShellRoot {
                 width: 120
                 spacing: 8
                 Repeater {
-                    model: ["Shells", "Updates"]
+                    model: ["Shells", "Updates", "Binds", "Appearance"]
                     delegate: Btn {
                         required property string modelData
                         required property int index
@@ -325,44 +318,19 @@ ShellRoot {
                 }
             }
 
-            Column {
+            ShellGrid {
+                id: grid
                 visible: root.page === 0
-                anchors { top: header.bottom; left: parent.left; right: parent.right; leftMargin: 180; rightMargin: 30; topMargin: 6 }
-                spacing: 8
-                Repeater {
-                    model: root.shellList
-                    delegate: Rectangle {
-                        id: row
-                        required property var modelData
-                        required property int index
-                        width: parent.width
-                        height: 50
-                        radius: 12
-                        color: area.containsMouse || modelData.running ? "#24272d" : "#17191e"
-                        border.width: 1
-                        border.color: modelData.running ? "#6fcf97" : area.containsMouse ? "#555a63" : "#292d34"
-                        Text {
-                            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                            text: (row.index + 1) + "    " + row.modelData.name
-                            color: "#e7e8ea"
-                            font.pixelSize: 14
-                            font.weight: Font.DemiBold
-                        }
-                        Text {
-                            anchors { right: parent.right; rightMargin: 15; verticalCenter: parent.verticalCenter }
-                            text: root.switching === row.modelData.id ? "Switching\u2026" : row.modelData.running ? "Running" : ""
-                            color: "#6fcf97"
-                            font.pixelSize: 12
-                        }
-                        MouseArea {
-                            id: area
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: root.doSwitch(row.modelData.id)
-                        }
-                    }
-                }
-                Btn { text: "Remove shell"; onClicked: root.doSwitch("stop") }
+                anchors { top: header.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; leftMargin: 180; rightMargin: 30; topMargin: 12 }
+                model: root.shellList
+                switching: root.switching
+                onPick: sid => root.doSwitch(sid)
+            }
+
+            VerseSettings {
+                visible: root.page >= 2
+                section: root.page
+                anchors { top: header.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; leftMargin: 180; rightMargin: 30; topMargin: 12; bottomMargin: 20 }
             }
 
             ListView {
@@ -423,9 +391,9 @@ ShellRoot {
                     width: list.width
                     height: body.implicitHeight + 24
                     radius: 12
-                    color: hov.containsMouse ? "#1b1e24" : "#17191e"
+                    color: hov.containsMouse ? Theme.hover : Theme.card
                     border.width: 1
-                    border.color: bad ? "#5a2f33" : hov.containsMouse ? "#555a63" : "#292d34"
+                    border.color: bad ? "#5a2f33" : hov.containsMouse ? Theme.accent : Theme.line
                     opacity: 0
                     scale: 0.97
 
@@ -470,13 +438,13 @@ ShellRoot {
                                 spacing: 2
                                 Text {
                                     text: item.label
-                                    color: "#e7e8ea"
+                                    color: Theme.text
                                     font.pixelSize: 14
                                     font.weight: Font.DemiBold
                                 }
                                 Text {
                                     text: item.subtitle
-                                    color: "#777c86"
+                                    color: Theme.dim
                                     font.family: "monospace"
                                     font.pixelSize: 11
                                 }
@@ -506,7 +474,7 @@ ShellRoot {
                                     visible: item.message !== "" && item.running
                                     text: "Restart shell"
                                     active: !root.busy
-                                    onClicked: Quickshell.execDetached(["python3", root.tomsui, "switch", item.sid])
+                                    onClicked: Quickshell.execDetached(["python3", root.shellverse, "switch", item.sid])
                                 }
                                 Btn {
                                     visible: item.status === "available"
@@ -571,7 +539,7 @@ ShellRoot {
                                         visible: item.errFix !== ""
                                         width: parent.width
                                         text: "Fix:  " + item.errFix
-                                        color: "#eeeeef"
+                                        color: Theme.text
                                         font.pixelSize: 12
                                         wrapMode: Text.Wrap
                                     }
@@ -636,7 +604,7 @@ ShellRoot {
 
                                 Text {
                                     text: "WHAT'S NEW"
-                                    color: "#777c86"
+                                    color: Theme.dim
                                     font.pixelSize: 10
                                     font.letterSpacing: 1.5
                                 }
@@ -649,21 +617,21 @@ ShellRoot {
                                         Text {
                                             width: 58
                                             text: modelData.hash
-                                            color: "#777c86"
+                                            color: Theme.dim
                                             font.family: "monospace"
                                             font.pixelSize: 11
                                         }
                                         Text {
                                             width: commitCol.width - 58 - 76 - 20
                                             text: modelData.subject
-                                            color: "#cfd1d6"
+                                            color: Theme.text
                                             font.pixelSize: 12
                                             elide: Text.ElideRight
                                         }
                                         Text {
                                             width: 76
                                             text: modelData.date
-                                            color: "#5d626b"
+                                            color: Theme.dim
                                             font.pixelSize: 11
                                             horizontalAlignment: Text.AlignRight
                                         }
@@ -672,7 +640,7 @@ ShellRoot {
                                 Text {
                                     visible: commitCol.commits.length > 12
                                     text: "\u2026 and " + (item.behind - 12) + " more"
-                                    color: "#5d626b"
+                                    color: Theme.dim
                                     font.pixelSize: 11
                                 }
                             }
@@ -682,14 +650,14 @@ ShellRoot {
                                 width: parent.width
                                 height: Math.min(logTxt.implicitHeight + 16, 170)
                                 radius: 8
-                                color: "#0d0f13"
+                                color: Theme.bg
                                 clip: true
 
                                 Text {
                                     id: logTxt
                                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
                                     text: item.logText
-                                    color: "#9aa0aa"
+                                    color: Theme.dim
                                     font.family: "monospace"
                                     font.pixelSize: 10
                                     wrapMode: Text.Wrap
@@ -719,30 +687,24 @@ ShellRoot {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: "R  re-check      Esc  close"
-                    color: "#5d626b"
+                    color: Theme.dim
                     font.pixelSize: 11
                 }
             }
         }
 
         FocusScope {
+            id: keys
             anchors.fill: parent
             focus: true
-
             Keys.onPressed: function(event) {
-                if (event.key === Qt.Key_Escape) {
-                    root.closePopup()
-                    event.accepted = true
-                } else if (event.key === Qt.Key_Tab) {
-                    root.page = 1 - root.page
-                    event.accepted = true
-                } else if (root.page === 0 && event.key >= Qt.Key_1 && event.key < Qt.Key_1 + root.shellList.length) {
-                    root.doSwitch(root.shellList[event.key - Qt.Key_1].id)
-                    event.accepted = true
-                } else if (event.key === Qt.Key_R) {
-                    root.checkAll()
-                    event.accepted = true
-                }
+                var k = event.key
+                if (k === Qt.Key_Escape) root.closePopup()
+                else if (k === Qt.Key_Tab) root.page = (root.page + 1) % 4
+                else if (root.page === 0 && k >= Qt.Key_1 && k < Qt.Key_1 + root.shellList.length) root.doSwitch(root.shellList[k - Qt.Key_1].id)
+                else if (root.page === 1 && k === Qt.Key_R) root.checkAll()
+                else if (!(root.page === 0 && grid.key(k))) return
+                event.accepted = true
             }
         }
 

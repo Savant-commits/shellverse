@@ -28,11 +28,48 @@ ShellRoot {
     Process {
         id: listProc
         command: ["python3", root.shellverse, "list"]
-        stdout: SplitParser { onRead: data => { root.shellList = JSON.parse(data); root.switching = "" } }
+        stdout: SplitParser { onRead: data => { root.shellList = JSON.parse(data); root.switching = ""; root.syncUpdates() } }
     }
     Timer { id: relist; interval: 2500; onTriggered: listProc.running = true }
 
     ListModel { id: shells }
+
+    property bool recheck: false
+    onBusyChanged: if (!busy && recheck) checkAll()
+
+    // the Updates tab follows the same list as the Shells tab
+    function syncUpdates() {
+        var ids = shellList.map(s => s.id), fresh = false
+        for (var i = shells.count - 1; i >= 0; i--)
+            if (ids.indexOf(shells.get(i).sid) < 0) shells.remove(i)
+        shellList.forEach(s => {
+            var j = idxOf(s.id)
+            if (j >= 0) { shells.setProperty(j, "buildCmds", s.build || ""); return }
+            fresh = true
+            shells.append({
+                sid: s.id, label: s.name, custom: !!s.custom, buildCmds: s.build || "",
+                status: "idle", current: "", target: "", behind: 0,
+                commitsJson: "[]", errTitle: "", errDetail: "", errFix: "", canStash: false,
+                canRollback: false, running: false, logText: "", message: "", warning: "",
+                diverged: false, dirty: false, expanded: false, path: ""
+            })
+        })
+        updSel = Math.max(0, Math.min(updSel, shells.count - 1))
+        if (fresh) { if (busy) recheck = true; else checkAll() }
+    }
+
+    function removeShell(id) {
+        if (busy && activeIndex >= 0) { grid.notice = "Wait for the running update to finish."; return }
+        if (removeProc.running) return
+        grid.notice = ""
+        removeProc.command = ["python3", Quickshell.env("HOME") + "/.config/shellverse/addshell.py", "remove", id]
+        removeProc.running = true
+    }
+    Process {
+        id: removeProc
+        stdout: SplitParser { onRead: d => { grid.notice = JSON.parse(d).error || "" } }
+        onExited: listProc.running = true
+    }
 
     function statusColor(s) {
         if (s === "uptodate") return "#6fcf97"
@@ -80,6 +117,9 @@ ShellRoot {
                 p.errTitle = o.error.title; p.errDetail = o.error.detail; p.errFix = o.error.fix
             }
             put(i, p)
+            if (!updTouched)
+                for (var j = 0; j < shells.count; j++)
+                    if (shells.get(j).status === "available") { updSel = j; break }
         } else if (o.event === "step") {
             appendLog(i, "\u25B8 " + o.text)
         } else if (o.event === "log") {
@@ -99,6 +139,7 @@ ShellRoot {
 
     function checkAll() {
         if (busy) return
+        recheck = false
         busy = true
         activeIndex = -1
         for (var i = 0; i < shells.count; i++)
@@ -121,6 +162,32 @@ ShellRoot {
         opProc.running = true
     }
 
+    property int updSel: 0
+    property string updKey: ""
+    property bool updTouched: false
+    onPageChanged: { if (page === 0 && adder.open) Qt.callLater(adder.focusFirst); else keys.forceActiveFocus() }
+
+    function updateKey(k) {
+        if (k === Qt.Key_Up || k === Qt.Key_Down) {
+            updTouched = true
+            updSel = Math.max(0, Math.min(shells.count - 1, updSel + (k === Qt.Key_Up ? -1 : 1)))
+            updKey = ""
+            list.positionViewAtIndex(updSel, ListView.Contain)
+            return true
+        }
+        var it = list.itemAtIndex(updSel)
+        if (!it) return false
+        if (k === Qt.Key_Left || k === Qt.Key_Right) {
+            var a = it.actions()
+            var i = a.indexOf(it.selAction) + (k === Qt.Key_Left ? -1 : 1)
+            updKey = a[Math.max(0, Math.min(a.length - 1, i))]
+            updTouched = true
+        } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
+            it.run(it.selAction)
+        } else return false
+        return true
+    }
+
     function closePopup() {
         console.log("[shell-updater] close requested, busy=" + busy + " closing=" + closing)
         if (closing) return
@@ -133,19 +200,7 @@ ShellRoot {
         exitAnimation.start()
     }
 
-    Component.onCompleted: {
-        listProc.running = true
-        var d = [["noctalia", "Noctalia"], ["illogical", "Illogical Impulse"], ["tide", "Tide Island"],
-                 ["caelestia", "Caelestia"], ["serpantinum", "Serpantinum"], ["dux", "Dux Shell"]]
-        for (var k = 0; k < d.length; k++)
-            shells.append({
-                sid: d[k][0], label: d[k][1], status: "idle", current: "", target: "", behind: 0,
-                commitsJson: "[]", errTitle: "", errDetail: "", errFix: "", canStash: false,
-                canRollback: false, running: false, logText: "", message: "", warning: "",
-                diverged: false, dirty: false, expanded: false, path: ""
-            })
-        checkAll()
-    }
+    Component.onCompleted: listProc.running = true
 
     // if the updater never starts (missing file / wrong path) don't hang forever
     Timer {
@@ -214,8 +269,9 @@ ShellRoot {
         implicitHeight: 30
         radius: 8
         opacity: active ? 1 : 0.4
-        border.width: 1
-        border.color: Theme.line
+        property bool selected: false
+        border.width: selected ? 2 : 1
+        border.color: selected ? Theme.text : Theme.line
         scale: ma.pressed ? 0.96 : 1
         Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 100 } }
@@ -302,17 +358,16 @@ ShellRoot {
             }
 
             Column {
-                anchors { top: parent.top; left: parent.left; margins: 30 }
+                anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: 30 }
                 width: 120
                 spacing: 8
                 Repeater {
                     model: ["Shells", "Updates", "Binds", "Appearance"]
-                    delegate: Btn {
+                    delegate: NavTab {
                         required property string modelData
                         required property int index
-                        width: 120
-                        text: modelData
-                        primary: root.page === index
+                        label: modelData
+                        current: root.page === index
                         onClicked: root.page = index
                     }
                 }
@@ -325,9 +380,23 @@ ShellRoot {
                 model: root.shellList
                 switching: root.switching
                 onPick: sid => root.doSwitch(sid)
+                onAddRequested: adder.show()
+                onIconRequested: (sid, path) => adder.showIcon(sid, path)
+                onRemoveRequested: sid => root.removeShell(sid)
+            }
+
+            AddShell {
+                id: adder
+                visible: open && root.page === 0
+                anchors.fill: grid
+                anchors.bottomMargin: 20
+                onClosed: keys.forceActiveFocus()
+                onChanged: { listProc.running = true; versePage.call(["get"]) }
             }
 
             VerseSettings {
+                id: versePage
+                onDone: keys.forceActiveFocus()
                 visible: root.page >= 2
                 section: root.page
                 anchors { top: header.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; leftMargin: 180; rightMargin: 30; topMargin: 12; bottomMargin: 20 }
@@ -370,6 +439,47 @@ ShellRoot {
                     required property bool dirty
                     required property bool expanded
                     required property string path
+                    required property bool custom
+                    required property string buildCmds
+                    property string armed: ""      // added shells: build commands shown, waiting for a second press
+
+                    property bool infoOpen: false
+                    property string recent: ""
+                    readonly property string selAction: {
+                        var a = actions()
+                        if (index !== root.updSel) return ""
+                        return a.indexOf(root.updKey) >= 0 ? root.updKey : a[a.length - 1]
+                    }
+                    function actions() {
+                        var a = ["info"]
+                        if (canRollback) a.push("rollback")
+                        if (message !== "" && running) a.push("restart")
+                        if (status === "available") a.push("update")
+                        if (expanded && canStash) a.push("stash")
+                        else if (expanded && status === "failed") a.push("retry")
+                        return a
+                    }
+                    function run(a) {
+                        if (a === "info") {
+                            var open = !(infoOpen && expanded)
+                            infoOpen = open
+                            shells.setProperty(index, "expanded", open)
+                            if (open && path !== "") { recent = ""; logProc.running = true }
+                        } else if (root.busy) return
+                        else if (a === "restart") Quickshell.execDetached(["python3", root.shellverse, "switch", sid])
+                        else if (custom && buildCmds !== "" && armed !== a) {
+                            armed = a
+                            shells.setProperty(index, "expanded", true)
+                        } else {
+                            armed = ""
+                            root.startOp(index, a === "rollback" ? "rollback" : "update", a === "stash")
+                        }
+                    }
+                    Process {
+                        id: logProc
+                        command: ["git", "-C", item.path, "log", "-n", "8", "--format=%h  %ad  %s", "--date=short"]
+                        stdout: SplitParser { onRead: d => item.recent += d + "\n" }
+                    }
 
                     readonly property bool bad: status === "error" || status === "failed"
                     readonly property string badge:
@@ -393,7 +503,7 @@ ShellRoot {
                     radius: 12
                     color: hov.containsMouse ? Theme.hover : Theme.card
                     border.width: 1
-                    border.color: bad ? "#5a2f33" : hov.containsMouse ? Theme.accent : Theme.line
+                    border.color: item.index === root.updSel ? Theme.accent : bad ? "#5a2f33" : hov.containsMouse ? Theme.accent : Theme.line
                     opacity: 0
                     scale: 0.97
 
@@ -465,14 +575,21 @@ ShellRoot {
                                     font.weight: Font.DemiBold
                                 }
                                 Btn {
+                                    text: "i"
+                                    selected: item.selAction === "info"
+                                    onClicked: item.run("info")
+                                }
+                                Btn {
                                     visible: item.canRollback
                                     text: "Rollback"
+selected: item.selAction === "rollback"
                                     active: !root.busy
-                                    onClicked: root.startOp(item.index, "rollback", false)
+                                    onClicked: item.run("rollback")
                                 }
                                 Btn {
                                     visible: item.message !== "" && item.running
                                     text: "Restart shell"
+selected: item.selAction === "restart"
                                     active: !root.busy
                                     onClicked: Quickshell.execDetached(["python3", root.shellverse, "switch", item.sid])
                                 }
@@ -480,8 +597,9 @@ ShellRoot {
                                     visible: item.status === "available"
                                     primary: true
                                     text: "Update"
+selected: item.selAction === "update"
                                     active: !root.busy
-                                    onClicked: root.startOp(item.index, "update", false)
+                                    onClicked: item.run("update")
                                 }
                             }
                         }
@@ -503,6 +621,27 @@ ShellRoot {
                             y: 10
                             width: parent.width
                             spacing: 8
+
+                            Text {
+                                visible: item.armed !== ""
+                                width: parent.width
+                                text: "This runs these commands on the repo's code:\n" + item.buildCmds + "\nPress the same button again to run them."
+                                textFormat: Text.PlainText
+                                color: "#f2c94c"
+                                font.family: "monospace"
+                                font.pixelSize: 11
+                                wrapMode: Text.Wrap
+                            }
+                            Text {
+                                visible: item.infoOpen
+                                width: parent.width
+                                text: "RECENT COMMITS\n" + (item.recent || "Nothing to show yet.")
+                                textFormat: Text.PlainText
+                                color: Theme.dim
+                                font.family: "monospace"
+                                font.pixelSize: 11
+                                wrapMode: Text.Wrap
+                            }
 
                             Rectangle {
                                 visible: item.errTitle !== ""
@@ -549,14 +688,16 @@ ShellRoot {
                                         Btn {
                                             visible: item.canStash
                                             text: "Stash & retry"
+selected: item.selAction === "stash"
                                             active: !root.busy
-                                            onClicked: root.startOp(item.index, "update", true)
+                                            onClicked: item.run("stash")
                                         }
                                         Btn {
                                             visible: item.status === "failed" && !item.canStash
                                             text: "Retry"
+selected: item.selAction === "retry"
                                             active: !root.busy
-                                            onClicked: root.startOp(item.index, "update", false)
+                                            onClicked: item.run("update")
                                         }
                                     }
                                 }
@@ -686,7 +827,7 @@ ShellRoot {
                 Text {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "R  re-check      Esc  close"
+                    text: "↑↓ shell   ←→ button   Enter run   R re-check   Esc close"
                     color: Theme.dim
                     font.pixelSize: 11
                 }
@@ -699,11 +840,19 @@ ShellRoot {
             focus: true
             Keys.onPressed: function(event) {
                 var k = event.key
-                if (k === Qt.Key_Escape) root.closePopup()
+                if (root.page === 0 && adder.open) { adder.focusFirst(); event.accepted = true; return }
+                if (k === Qt.Key_R && (event.modifiers & Qt.ShiftModifier)) {
+                    Quickshell.execDetached(["sh", "-c", "sleep 0.5; exec qs -n -p ~/.config/quickshell/shellverse/shell.qml"])
+                    Qt.quit()
+                }
+                else if (root.page === 0 && k === Qt.Key_R) root.doSwitch("stop")
+                else if (k === Qt.Key_Escape) root.closePopup()
                 else if (k === Qt.Key_Tab) root.page = (root.page + 1) % 4
-                else if (root.page === 0 && k >= Qt.Key_1 && k < Qt.Key_1 + root.shellList.length) root.doSwitch(root.shellList[k - Qt.Key_1].id)
+                else if (root.page === 0 && k >= Qt.Key_1 && k < Qt.Key_1 + Math.min(9, root.shellList.length)) root.doSwitch(root.shellList[k - Qt.Key_1].id)
                 else if (root.page === 1 && k === Qt.Key_R) root.checkAll()
-                else if (!(root.page === 0 && grid.key(k))) return
+                else if (root.page === 1) { if (!root.updateKey(k)) return }
+                else if (root.page >= 2) { if (!versePage.key(k)) return }
+                else if (!grid.key(k)) return
                 event.accepted = true
             }
         }

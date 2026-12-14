@@ -6,6 +6,7 @@ Created by **Vasanth** ([@Savant-commits](https://github.com/Savant-commits)), a
 
 ## Features
 - Switch shells from an icon grid; each shell gets its own keybinds
+- Add your own shell from a git link, with its own keybinds file and icon, and uninstall it again
 - Check, update and roll back the git-based shells
 - Edit general and shell keybinds, with conflict checks
 - Change gaps, borders, rounding, opacity, blur, shadows and animations
@@ -62,7 +63,8 @@ Open Shellverse with **SUPER + CTRL + ALT + U**.
 | Key | Action |
 |---|---|
 | Arrows, Enter | Choose and switch shell |
-| 1–6 | Quick switch |
+| 1–9 | Quick switch |
+| A, I, Delete | Add a shell; change icon or uninstall an added shell |
 | Tab | Next page |
 | Updates, Binds, Appearance | Up/Down select, Left/Right change button or value, Enter run or edit |
 | R | Remove the running shell (Shells page), re-check (Updates page) |
@@ -70,6 +72,9 @@ Open Shellverse with **SUPER + CTRL + ALT + U**.
 | Esc | Close |
 
 The last shell is restored at login. Shell and tab icons are included. To replace one, put your own PNG with the same name in `~/.config/shellverse/icons/`.
+
+## Add your own shell
+Choose **Add shell** on the Shells tab, paste a git link and give it a name. Shellverse clones it and suggests packages, build commands, a start command and a binds file. Detection is a guess: read and edit them. Nothing from the repo runs until you confirm, and the install runs in a terminal. Added shells are recorded in `~/.config/shellverse/added.json`, which `install.sh` never rewrites.
 
 ## Not included
 Your personal binds, appearance, wallpapers, plugins, GPU drivers, apps, and personal tools that no shell needs. Network settings are not changed.

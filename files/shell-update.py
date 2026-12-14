@@ -529,6 +529,12 @@ def main():
         emit(event="error", id="", title="Bad config file", detail=str(e),
              fix=f"Fix the JSON in {CONF} (or delete it to regenerate the defaults).", canStash=False, rolledBack=False)
         return 1
+    try:  # shells you added in Shellverse
+        for k, v in json.loads((HOME / ".config/shellverse/added.json").read_text()).items():
+            conf.setdefault(k, {"name": v["name"], "path": v["dir"], "mode": "branch",
+                                "post": [{"cmd": c} for c in v.get("build", [])]})
+    except (OSError, ValueError, KeyError):
+        pass
     cmd = a[0]
     if cmd == "list":
         print(json.dumps([{"id": k, **v} for k, v in conf.items()]))

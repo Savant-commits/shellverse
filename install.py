@@ -174,9 +174,10 @@ def install_files(done):
     f = HERE / "files"
     write(HOME / ".config/shellverse/shellverse.py", (f / "shellverse.py").read_text())
     write(HYPR / "scripts/shell-update.py", (f / "shell-update.py").read_text())
-    for n in ['Theme.qml', 'ShellGrid.qml', 'VerseSettings.qml']:
+    for n in ['Theme.qml', 'ShellGrid.qml', 'VerseSettings.qml', 'AddShell.qml']:
         write(HOME / ".config/quickshell/shellverse" / n, (f / n).read_text())
     write(HOME / ".config/shellverse/settings.py", (f / "settings.py").read_text())
+    write(HOME / ".config/shellverse/addshell.py", (f / "addshell.py").read_text())
     write(HOME / ".config/quickshell/shellverse/NavTab.qml", (f / "NavTab.qml").read_text())
     if not DRY:
         icons = HOME / ".config/shellverse/icons"
@@ -184,13 +185,7 @@ def install_files(done):
         for icon in (f / "icons").glob("*.png"):
             if not (icons / icon.name).exists():
                 shutil.copy2(icon, icons / icon.name)
-    # Updates page: list only the installed shells
-    rows = ", ".join(json.dumps([i, CATALOG[i]["name"]]) for i in done)
-    qml, n = re.subn(r"var d = \[\[.*?\]\]\n", lambda m: f"var d = [{rows}]\n",
-                     (f / "shell.qml").read_text(), flags=re.S)
-    if n != 1:
-        sys.exit("shell.qml: shell list not found")
-    write(HOME / ".config/quickshell/shellverse/shell.qml", qml)
+    write(HOME / ".config/quickshell/shellverse/shell.qml", (f / "shell.qml").read_text())
     write(HOME / ".config/shellverse/shells.json", json.dumps(
         {i: dict(name=CATALOG[i]["name"], binds=CATALOG[i]["binds"], **runtime(i)) for i in done}, indent=2))
     write(HOME / ".config/shell-updater/config.json",

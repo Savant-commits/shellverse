@@ -5,7 +5,7 @@
   shellverse.py check all|<id>  /  update <id> [--stash]  /  rollback <id> [--stash]
 Shell definitions: ~/.config/shellverse/shells.json (created on first run).
 """
-import json, os, subprocess, sys, time
+import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
 HOME = Path.home()
@@ -20,6 +20,8 @@ CQS = f"{S}/caelestia/qsbin/usr/bin/quickshell"
 CLIB = f"{S}/caelestia/qsbin/usr/lib:$LD_LIBRARY_PATH"
 II = str(HOME / ".config/quickshell/ii/shell.qml")
 DMS = f"{S}/dux-shell/core/bin/dms"
+
+ADDED = HOME / ".config/shellverse/added.json"   # shells you added; install.py never writes it
 
 DEFAULTS = {
   "noctalia": {"name": "Noctalia", "binds": "noctalias-binds.lua",
@@ -50,7 +52,13 @@ def load():
     if not CONF.exists():
         CONF.parent.mkdir(parents=True, exist_ok=True)
         CONF.write_text(json.dumps(DEFAULTS, indent=2))
-    return json.loads(CONF.read_text())
+    shells = json.loads(CONF.read_text())
+    try:
+        for sid, shell in json.loads(ADDED.read_text()).items():
+            shells.setdefault(sid, shell)
+    except (OSError, ValueError):
+        pass
+    return shells
 
 def environment(shell):
     env = dict(os.environ)
@@ -78,13 +86,34 @@ def kill_strays():
             except OSError:
                 pass
 
+def marked(sid):
+    """Processes of an added shell: in the group we started AND tagged with its id."""
+    try:
+        group = int((LOGS / f"{sid}.pid").read_text())
+    except (OSError, ValueError):
+        return
+    tag = f"SHELLVERSE_SHELL={sid}".encode()
+    for proc in Path("/proc").iterdir():
+        if proc.name.isdigit():
+            try:
+                if os.getpgid(int(proc.name)) == group and tag in (proc / "environ").read_bytes().split(b"\0"):
+                    yield int(proc.name)
+            except OSError:
+                pass
+
 def stop_all(shells):
-    for shell in shells.values():
+    for sid, shell in shells.items():
         cwd = shell.get("cwd")
         if cwd and not os.path.isdir(cwd):
             continue
         for cmd in shell["stop"]:
             quiet(cmd, cwd=cwd, env=environment(shell))
+        if shell.get("added"):
+            for pid in list(marked(sid)):
+                try:
+                    os.kill(pid, 15)
+                except OSError:
+                    pass
     kill_strays()
     time.sleep(1)
 
@@ -98,6 +127,10 @@ def switch(shells, sid):
     if "/" in program and not os.access(path, os.X_OK):
         quiet(["notify-send", "Shellverse", f"{shell['name']}: {path} not found"])
         sys.exit(f"not found or not executable: {path}")
+    if shell.get("added") and (not os.path.isdir(cwd) or
+            ("/" not in program and not shutil.which(program, path=environment(shell)["PATH"]))):
+        quiet(["notify-send", "Shellverse", f"{shell['name']}: cannot run {program}"])
+        sys.exit(f"cannot run {program} in {cwd}")
     stop_all(shells)
     binds = MODULES / shell["binds"]
     if not binds.is_file():
@@ -111,8 +144,13 @@ def switch(shells, sid):
     time.sleep(0.5)
     LOGS.mkdir(parents=True, exist_ok=True)
     with open(LOGS / f"{sid}.log", "w") as log:
-        subprocess.Popen(shell["start"], cwd=cwd, env=environment(shell),
-                         stdout=log, stderr=log, start_new_session=True)
+        env = environment(shell)
+        if shell.get("added"):
+            env["SHELLVERSE_SHELL"] = sid
+        proc = subprocess.Popen(shell["start"], cwd=cwd, env=env,
+                                stdout=log, stderr=log, start_new_session=True)
+    if shell.get("added"):
+        (LOGS / f"{sid}.pid").write_text(str(proc.pid))
     CURRENT.parent.mkdir(parents=True, exist_ok=True)
     CURRENT.write_text(sid + "\n")
     quiet(["notify-send", "-t", "2000", "Shellverse", f"Switched to {shell['name']}"])
@@ -131,7 +169,9 @@ def main():
     shells = load()
     current = CURRENT.read_text().strip() if CURRENT.exists() else ""
     if cmd == "list":
-        print(json.dumps([{"id": k, "name": v["name"], "running": k == current}
+        print(json.dumps([{"id": k, "name": v["name"], "running": k == current,
+                           "custom": bool(v.get("added")), "icon": v.get("icon", ""),
+                           "build": "\n".join(v.get("build", []))}
                           for k, v in shells.items()]))
     elif cmd == "status":
         print(current or "none")

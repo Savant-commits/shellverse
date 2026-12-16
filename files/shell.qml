@@ -24,6 +24,7 @@ ShellRoot {
         switching = id
         Quickshell.execDetached(["python3", shellverse, "switch", id])
         relist.restart()
+        settled.restart()
     }
     Process {
         id: listProc
@@ -31,6 +32,7 @@ ShellRoot {
         stdout: SplitParser { onRead: data => { root.shellList = JSON.parse(data); root.switching = ""; root.syncUpdates() } }
     }
     Timer { id: relist; interval: 2500; onTriggered: listProc.running = true }
+    Timer { id: settled; interval: 8000; onTriggered: listProc.running = true }   // catches a shell that died on start
 
     ListModel { id: shells }
 

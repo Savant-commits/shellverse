@@ -114,9 +114,13 @@ def walk(root):
 
 def packages(root, files, base):
     """Package names from PKGBUILD and README install lines. Text is only read, never run."""
-    found = set(base)
+    found, hint = set(base), set()
     for f in files:
-        if f.name == "PKGBUILD":
+        if f.suffix == ".sh" and len(f.relative_to(root).parts) <= 3:
+            for m in re.finditer(r"^\s*([A-Z_]*PKGS?[A-Z_]*)=\(([^)]*)\)", read(f), re.M):
+                for word in re.sub(r"#.*", "", m[2]).split():
+                    (hint if "AUR" in m[1] else found).add(word)
+        elif f.name == "PKGBUILD":
             for m in re.finditer(r"^\s*(?:make)?depends(?:_x86_64)?\+?=\((.*?)\)", read(f), re.M | re.S):
                 for word in re.sub(r"#.*", "", m[1]).split():
                     found.add(re.split(r"[<>=:]", word.strip("'\""))[0])
@@ -126,7 +130,7 @@ def packages(root, files, base):
                 for word in re.split(r"&&|;|\||#|`", m[1])[0].split():
                     if not word.startswith("-"):
                         found.add(word)
-    return sorted(p for p in found if PKG.fullmatch(p))
+    return sorted(p for p in found if PKG.fullmatch(p)), sorted(p for p in hint if PKG.fullmatch(p))
 
 
 def split_repo_aur(names):
@@ -255,12 +259,15 @@ def detect(root, sid, name):
     if "package.json" in top:
         base += ["nodejs", "npm"]
         build += ["npm ci" if "package-lock.json" in top else "npm install"]
-        start = start or "npm start"
+        if re.search(r'"start"\s*:', read(top["package.json"])):
+            start = start or "npm start"
 
-    qmls = sorted((f for f in files if f.name.lower() == "shell.qml"),
+    samples = {"examples", "example", "demo", "demos", "templates", "template", "test", "tests", "data", "lib", "docs"}
+    real = [f for f in files if not samples & {p.lower() for p in f.relative_to(root).parts[:-1]}]
+    qmls = sorted((f for f in real if f.name.lower() == "shell.qml"),
                   key=lambda f: (len(f.relative_to(root).parts), str(f)))
-    ags = [f for f in files if f.name in ("app.ts", "app.tsx") and re.search(r"['\"](ags|astal)[/'\"]", read(f))]
-    eww = [f for f in files if f.name == "eww.yuck"]
+    ags = [f for f in real if f.name in ("app.ts", "app.tsx") and re.search(r"['\"](ags|astal)[/'\"]", read(f))]
+    eww = [f for f in real if f.name == "eww.yuck"]
     if qmls:
         binds_qml = qmls[0]
         base += [] if shutil.which("qs") else ["quickshell"]
@@ -282,6 +289,10 @@ def detect(root, sid, name):
         m = re.search(r"(?:qt_)?add_executable\(\s*([\w-]+)", cmake)
         start = q(local / "bin" / m[1]) if m else ""
 
+    entry = ("shell.qml", "app.ts", "app.tsx", "eww.yuck")
+    if not start and any(f.name.lower() in entry for f in files if f not in real):
+        notes.append("This looks like a toolkit or library: the only shell files are examples. "
+                     "Use a repo that is a complete shell.")
     if not start:
         notes.append("Could not tell how to start this shell. Read its README and fill in Start.")
     scripts = sorted(f.name for f in top.values()
@@ -291,7 +302,13 @@ def detect(root, sid, name):
     if any(f.name.lower().startswith("readme") and ".config/" in read(f) for f in top.values()):
         notes.append("The README mentions ~/.config. If the shell expects to live there, it may need extra setup.")
 
-    pacman, aur = split_repo_aur(packages(root, files, base))
+    names, hint = packages(root, files, base)
+    skip = {"quickshell", "quickshell-git"} if shutil.which("qs") else set()
+    pacman, aur = split_repo_aur([n for n in names if n not in skip])
+    missing = [n for n in hint if n not in skip and n not in pacman + aur]
+    if shutil.which("pacman"):
+        missing = [n for n in missing if subprocess.run(["pacman", "-T", n], capture_output=True).returncode]
+    aur += missing
     icons = [f for f in files if f.suffix.lower() in IMAGES
              and re.search(r"logo|icon", str(f.relative_to(root)), re.I) and f.stat().st_size < 3_000_000]
     icons.sort(key=lambda f: ("logo" not in f.name.lower(), len(f.relative_to(root).parts), len(f.name)))

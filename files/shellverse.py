@@ -101,6 +101,18 @@ def marked(sid):
             except OSError:
                 pass
 
+def alive(sid):
+    """True if any process of an added shell exists, including one that daemonized."""
+    tag = f"SHELLVERSE_SHELL={sid}".encode()
+    for proc in Path("/proc").iterdir():
+        if proc.name.isdigit():
+            try:
+                if tag in (proc / "environ").read_bytes().split(b"\0"):
+                    return True
+            except OSError:
+                pass
+    return False
+
 def stop_all(shells):
     for sid, shell in shells.items():
         cwd = shell.get("cwd")
@@ -131,6 +143,7 @@ def switch(shells, sid):
             ("/" not in program and not shutil.which(program, path=environment(shell)["PATH"]))):
         quiet(["notify-send", "Shellverse", f"{shell['name']}: cannot run {program}"])
         sys.exit(f"cannot run {program} in {cwd}")
+    previous = CURRENT.read_text().strip() if CURRENT.exists() else ""
     stop_all(shells)
     binds = MODULES / shell["binds"]
     if not binds.is_file():
@@ -153,6 +166,15 @@ def switch(shells, sid):
         (LOGS / f"{sid}.pid").write_text(str(proc.pid))
     CURRENT.parent.mkdir(parents=True, exist_ok=True)
     CURRENT.write_text(sid + "\n")
+    if shell.get("added"):
+        time.sleep(3)
+        proc.poll()
+        if not alive(sid):
+            CURRENT.unlink(missing_ok=True)
+            quiet(["notify-send", "Shellverse", f"{shell['name']} did not start. See {LOGS / (sid + '.log')}"])
+            if previous != sid and previous in shells and not shells[previous].get("added"):
+                switch(shells, previous)
+            sys.exit(f"{sid} did not start, see {LOGS / (sid + '.log')}")
     quiet(["notify-send", "-t", "2000", "Shellverse", f"Switched to {shell['name']}"])
 
 def normalize(text):
@@ -169,7 +191,7 @@ def main():
     shells = load()
     current = CURRENT.read_text().strip() if CURRENT.exists() else ""
     if cmd == "list":
-        print(json.dumps([{"id": k, "name": v["name"], "running": k == current,
+        print(json.dumps([{"id": k, "name": v["name"], "running": k == current and (not v.get("added") or alive(k)),
                            "custom": bool(v.get("added")), "icon": v.get("icon", ""),
                            "build": "\n".join(v.get("build", []))}
                           for k, v in shells.items()]))

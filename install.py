@@ -174,7 +174,7 @@ def install_files(done):
     f = HERE / "files"
     write(HOME / ".config/shellverse/shellverse.py", (f / "shellverse.py").read_text())
     write(HYPR / "scripts/shell-update.py", (f / "shell-update.py").read_text())
-    for n in ['Theme.qml', 'ShellGrid.qml', 'VerseSettings.qml', 'AddShell.qml']:
+    for n in ['Theme.qml', 'ShellGrid.qml', 'VerseSettings.qml', 'AddShell.qml', 'VersionManager.qml']:
         write(HOME / ".config/quickshell/shellverse" / n, (f / n).read_text())
     write(HOME / ".config/shellverse/settings.py", (f / "settings.py").read_text())
     write(HOME / ".config/shellverse/addshell.py", (f / "addshell.py").read_text())

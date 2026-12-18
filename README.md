@@ -76,6 +76,30 @@ The last shell is restored at login. Shell and tab icons are included. To replac
 ## Add your own shell
 Choose **Add shell** on the Shells tab, paste a git link and give it a name. Shellverse clones it and suggests packages, build commands, a start command and a binds file. Detection is a guess: read and edit them. Nothing from the repo runs until you confirm, and the install runs in a terminal. Added shells are recorded in `~/.config/shellverse/added.json`, which `install.sh` never rewrites.
 
+## Shell Updates
+Every git-based shell is a versioned thing, not just a `git pull`. In the Updates tab press **Versions** (or `V`) on a shell to update to the latest version, a tag, a commit or a branch, or to restore any revision the shell has been on. Each choice shows a preview first: the commits and files that change, local edits that would be affected, and compatibility warnings.
+
+```
+shellverse update caelestia                    # latest, with a preview and a confirmation
+shellverse update caelestia --commit 84d12ab   # short or full hash
+shellverse update caelestia --tag v1.4.4       # any tag, not only version numbers
+shellverse update caelestia --branch dev
+shellverse rollback caelestia                  # back to the previous revision
+shellverse rollback caelestia --commit 9f21c7a # or any recorded one
+shellverse history caelestia                   # every revision, current and known good marked
+shellverse versions caelestia --kind tags      # or commits, branches; --filter text, --refresh
+shellverse check-updates                       # all shells; add --offline to skip the network
+```
+
+- **Exact versions.** A commit or tag is checked out as itself (detached HEAD). "Update to latest" later returns to the branch the shell was following.
+- **History and rollback.** Each shell has a history in `~/.local/state/shell-updater/versions/<id>.json`. Rollback walks back one step at a time, or restore any listed revision.
+- **Known good.** A revision is marked known good when its build and health checks pass (and, for shells you add, when they started and stayed up).
+- **Local changes.** An update stops if the repo has uncommitted edits. You can stash them: a copy is saved as a patch first and they are re-applied afterwards. Nothing is discarded.
+- **Failures.** If checkout, build, health check or start test fails, the previous revision and installed files are restored and the error is shown with the log (`shellverse log caelestia`, or the Log tab). `--keep-failed` leaves the failed revision in place for inspection.
+- **Limits.** Updates happen in the existing clone (the working copy changes while the build runs; it is restored on failure, but it is not a side-by-side install). Compatibility checks are best-effort: they read version requirements from the README and CMake file of the target revision.
+
+Run the tests with `python3 -m unittest discover -s tests`.
+
 ## Not included
 Your personal binds, appearance, wallpapers, plugins, GPU drivers, apps, and personal tools that no shell needs. Network settings are not changed.
 

@@ -49,7 +49,7 @@ ShellRoot {
             if (j >= 0) { shells.setProperty(j, "buildCmds", s.build || ""); return }
             fresh = true
             shells.append({
-                sid: s.id, label: s.name, custom: !!s.custom, buildCmds: s.build || "",
+                sid: s.id, label: s.name, custom: !!s.custom, buildCmds: s.build || "", verJson: "{}",
                 status: "idle", current: "", target: "", behind: 0,
                 commitsJson: "[]", errTitle: "", errDetail: "", errFix: "", canStash: false,
                 canRollback: false, running: false, logText: "", message: "", warning: "",
@@ -104,7 +104,7 @@ ShellRoot {
         gotEvent = true
         var i = idxOf(o.id)
         if (o.event === "state") {
-            var p = { path: o.path || "", running: !!o.running, canRollback: !!o.canRollback, dirty: !!o.dirty }
+            var p = { path: o.path || "", running: !!o.running, canRollback: !!o.canRollback, dirty: !!o.dirty, verJson: JSON.stringify(o.info || {}) }
             if (o.ok) {
                 p.errTitle = ""; p.errDetail = ""; p.errFix = ""
                 p.current = o.current || ""
@@ -134,7 +134,8 @@ ShellRoot {
                 status: "failed", expanded: true,
                 errTitle: o.title || "Error", errDetail: o.detail || "", errFix: o.fix || "",
                 canStash: !!o.canStash,
-                message: o.rolledBack ? "Rolled back to the previous version." : ""
+                message: o.rolledBack ? "Restored the previous version" + (o.knownGood ? " (known good: " + o.knownGood + ")" : "") + "."
+                         : o.kept ? "Kept the failed revision " + o.target + " so you can inspect it." : ""
             })
         }
     }
@@ -151,23 +152,44 @@ ShellRoot {
         checkProc.running = true
     }
 
-    function startOp(i, kind, stash) {
+    function startOp(i, kind, stash, extra) {
         if (busy) return
         busy = true
         activeIndex = i
         put(i, { status: "updating", logText: "", errTitle: "", errDetail: "", errFix: "", message: "", warning: "", canStash: false, expanded: true })
         var cmd = ["python3", shellverse, kind, shells.get(i).sid]
         if (stash) cmd.push("--stash")
+        if (extra) cmd = cmd.concat(extra)
         opProc.command = cmd
         gotEvent = false
         watchdog.restart()
         opProc.running = true
     }
 
+    function openVersions(i, tab) {
+        var s = shells.get(i)
+        vm.show(s.sid, s.label, tab || "latest")
+    }
+    function verText(json) {
+        var v = {}
+        try { v = JSON.parse(json) } catch (e) {}
+        if (!v.commit) return ""
+        var t = ["VERSION",
+                 "Commit         " + v.short + (v.tag ? "   tag " + v.tag : "") + "   " + v.date,
+                 "Message        " + v.subject,
+                 "Repository     " + v.repo,
+                 "Branch         " + (v.branch || "(on a commit or tag)"),
+                 "Working tree   " + (v.dirty ? "LOCAL CHANGES" : "clean")]
+        if (v.behind !== undefined) t.push("Upstream       " + (v.diverged ? "diverged: " : "") + v.behind + " behind, " + v.ahead + " ahead")
+        t.push("Known good      " + (v.knownGood || "none recorded") + "     Previous  " + (v.previous || "none"))
+        if (v.shallow) t.push("Shallow clone: older commits are downloaded when needed")
+        return t.join("\n")
+    }
+
     property int updSel: 0
     property string updKey: ""
     property bool updTouched: false
-    onPageChanged: { if (page === 0 && adder.open) Qt.callLater(adder.focusFirst); else keys.forceActiveFocus() }
+    onPageChanged: { if (page === 0 && adder.open) Qt.callLater(adder.focusFirst); else if (page === 1 && vm.open) Qt.callLater(vm.focusFirst); else keys.forceActiveFocus() }
 
     function updateKey(k) {
         if (k === Qt.Key_Up || k === Qt.Key_Down) {
@@ -186,6 +208,8 @@ ShellRoot {
             updTouched = true
         } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
             it.run(it.selAction)
+        } else if (k === Qt.Key_V) {
+            it.run("versions")
         } else return false
         return true
     }
@@ -396,6 +420,23 @@ ShellRoot {
                 onChanged: { listProc.running = true; versePage.call(["get"]) }
             }
 
+            VersionManager {
+                id: vm
+                visible: open && root.page === 1
+                cli: root.shellverse
+                busy: root.busy
+                z: 5
+                anchors { top: header.bottom; bottom: footer.top; left: parent.left; right: parent.right; leftMargin: 180; rightMargin: 30; topMargin: 6; bottomMargin: 10 }
+                onClosed: keys.forceActiveFocus()
+                onApply: (sid, op, args) => {
+                    var i = root.idxOf(sid)
+                    if (i < 0) return
+                    vm.open = false
+                    root.startOp(i, op, false, args)
+                    keys.forceActiveFocus()
+                }
+            }
+
             VerseSettings {
                 id: versePage
                 onDone: keys.forceActiveFocus()
@@ -443,6 +484,7 @@ ShellRoot {
                     required property string path
                     required property bool custom
                     required property string buildCmds
+                    required property string verJson
                     property string armed: ""      // added shells: build commands shown, waiting for a second press
 
                     property bool infoOpen: false
@@ -453,7 +495,7 @@ ShellRoot {
                         return a.indexOf(root.updKey) >= 0 ? root.updKey : a[a.length - 1]
                     }
                     function actions() {
-                        var a = ["info"]
+                        var a = ["versions", "info"]
                         if (canRollback) a.push("rollback")
                         if (message !== "" && running) a.push("restart")
                         if (status === "available") a.push("update")
@@ -462,7 +504,8 @@ ShellRoot {
                         return a
                     }
                     function run(a) {
-                        if (a === "info") {
+                        if (a === "versions") root.openVersions(index, "")
+                        else if (a === "info") {
                             var open = !(infoOpen && expanded)
                             infoOpen = open
                             shells.setProperty(index, "expanded", open)
@@ -577,6 +620,11 @@ ShellRoot {
                                     font.weight: Font.DemiBold
                                 }
                                 Btn {
+                                    text: "Versions"
+                                    selected: item.selAction === "versions"
+                                    onClicked: item.run("versions")
+                                }
+                                Btn {
                                     text: "i"
                                     selected: item.selAction === "info"
                                     onClicked: item.run("info")
@@ -630,6 +678,16 @@ selected: item.selAction === "update"
                                 text: "This runs these commands on the repo's code:\n" + item.buildCmds + "\nPress the same button again to run them."
                                 textFormat: Text.PlainText
                                 color: "#f2c94c"
+                                font.family: "monospace"
+                                font.pixelSize: 11
+                                wrapMode: Text.Wrap
+                            }
+                            Text {
+                                visible: item.infoOpen && item.verJson !== "{}"
+                                width: parent.width
+                                text: root.verText(item.verJson)
+                                textFormat: Text.PlainText
+                                color: Theme.text
                                 font.family: "monospace"
                                 font.pixelSize: 11
                                 wrapMode: Text.Wrap
@@ -700,6 +758,11 @@ selected: item.selAction === "stash"
 selected: item.selAction === "retry"
                                             active: !root.busy
                                             onClicked: item.run("update")
+                                        }
+                                        Btn {
+                                            visible: item.status === "failed"
+                                            text: "View log"
+                                            onClicked: root.openVersions(item.index, "log")
                                         }
                                     }
                                 }
@@ -829,7 +892,7 @@ selected: item.selAction === "retry"
                 Text {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "↑↓ shell   ←→ button   Enter run   R re-check   Esc close"
+                    text: "↑↓ shell   ←→ button   Enter run   V versions   R re-check   Esc close"
                     color: Theme.dim
                     font.pixelSize: 11
                 }
@@ -843,6 +906,7 @@ selected: item.selAction === "retry"
             Keys.onPressed: function(event) {
                 var k = event.key
                 if (root.page === 0 && adder.open) { adder.focusFirst(); event.accepted = true; return }
+                if (root.page === 1 && vm.open) { vm.focusFirst(); event.accepted = true; return }
                 if (k === Qt.Key_R && (event.modifiers & Qt.ShiftModifier)) {
                     Quickshell.execDetached(["sh", "-c", "sleep 0.5; exec qs -n -p ~/.config/quickshell/shellverse/shell.qml"])
                     Qt.quit()

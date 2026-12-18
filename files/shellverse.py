@@ -175,6 +175,8 @@ def switch(shells, sid):
             if previous != sid and previous in shells and not shells[previous].get("added"):
                 switch(shells, previous)
             sys.exit(f"{sid} did not start, see {LOGS / (sid + '.log')}")
+    if shell.get("added"):   # it started and stayed up: that revision is known good
+        subprocess.Popen([sys.executable, str(UPDATER), "mark-good", sid], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     quiet(["notify-send", "-t", "2000", "Shellverse", f"Switched to {shell['name']}"])
 
 def normalize(text):
@@ -186,7 +188,9 @@ def normalize(text):
 def main():
     args = sys.argv[1:]
     cmd = args[0] if args else ""
-    if cmd in ("check", "update", "rollback"):
+    if cmd == "check-updates":
+        args, cmd = ["check", "all", *args[1:]], "check"
+    if cmd in ("check", "update", "rollback", "history", "versions", "info", "preview", "log", "local-changes", "mark-good"):
         os.execv(sys.executable, [sys.executable, str(UPDATER), *args])
     shells = load()
     current = CURRENT.read_text().strip() if CURRENT.exists() else ""

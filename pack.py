@@ -36,7 +36,7 @@ for name in ("noctalias", "tide", "caelestia", "dux", "ii"):
     save(f"binds/{name}-binds.lua", scrub(pick(M / f"{name}-binds.lua")))
 save("binds/serpantinum-binds.lua", scrub(pick(M / "serpantinum-binds.lua", M / "serpantinum.lua")))
 save("binds/programs.lua", 'return { mainMod = "SUPER" }\n')
-for n in ['Theme.qml', 'ShellGrid.qml', 'VerseSettings.qml', 'AddShell.qml']:
+for n in ['Theme.qml', 'ShellGrid.qml', 'VerseSettings.qml', 'AddShell.qml', 'VersionManager.qml']:
     save(n, pick(HOME / ".config/quickshell/shellverse" / n))
 save("settings.py", pick(HOME / ".config/shellverse/settings.py"))
 save("addshell.py", pick(HOME / ".config/shellverse/addshell.py"))

@@ -7,8 +7,73 @@ Shellverse is a centralized manager for running, switching, updating, and mainta
 Instead of treating each shell as a separate setup, Shellverse brings them together under one unified management layer.
 
 <p align="center">
-  <img src="assets/hero/hero.png" alt="Shellverse">
+  <img src="assets/hero/hero.png" alt="Shellverse" width="520">
 </p>
+
+---
+
+## 🎬 Shellverse in Action
+
+<table>
+<tr>
+<td width="50%" align="center">
+
+**Shellverse**
+
+<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/hero/shellverse.mp4" controls muted loop width="100%"></video>
+
+</td>
+<td width="50%" align="center">
+
+**Caelestia**
+
+<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/caelestia.mp4" controls muted loop width="100%"></video>
+
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+
+**Dux**
+
+<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/dux.mp4" controls muted loop width="100%"></video>
+
+</td>
+<td width="50%" align="center">
+
+**Illogical Impulse**
+
+<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/illogical-impulse.mp4" controls muted loop width="100%"></video>
+
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+
+**Noctalia**
+
+<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/noctalia.mp4" controls muted loop width="100%"></video>
+
+</td>
+<td width="50%" align="center">
+
+**Serpantinum**
+
+<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/serpantinum.mp4" controls muted loop width="100%"></video>
+
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+
+**Tide Island**
+
+<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/tide-island.mp4" controls muted loop width="100%"></video>
+
+</td>
+<td width="50%"></td>
+</tr>
+</table>
 
 ---
 
@@ -54,23 +119,56 @@ More shells can be added without changing the core architecture.
 
 ## 🎨 Shell Showcase
 
-### Caelestia
-![Caelestia](assets/shells/caelestia.png)
+<table>
+<tr>
+<td align="center">
 
-### Dux
-![Dux](assets/shells/dux.png)
+**Caelestia**
 
-### Illogical Impulse
-![Illogical Impulse](assets/shells/illogical-impulse.png)
+<img src="assets/shells/caelestia.png" alt="Caelestia" width="260">
 
-### Noctalia
-![Noctalia](assets/shells/noctalia.png)
+</td>
+<td align="center">
 
-### Serpantinum
-![Serpantinum](assets/shells/serpantinum.png)
+**Dux**
 
-### Tide Island
-![Tide Island](assets/shells/tide-island.png)
+<img src="assets/shells/dux.png" alt="Dux" width="260">
+
+</td>
+</tr>
+<tr>
+<td align="center">
+
+**Illogical Impulse**
+
+<img src="assets/shells/illogical-impulse.png" alt="Illogical Impulse" width="260">
+
+</td>
+<td align="center">
+
+**Noctalia**
+
+<img src="assets/shells/noctalia.png" alt="Noctalia" width="260">
+
+</td>
+</tr>
+<tr>
+<td align="center">
+
+**Serpantinum**
+
+<img src="assets/shells/serpantinum.png" alt="Serpantinum" width="260">
+
+</td>
+<td align="center">
+
+**Tide Island**
+
+<img src="assets/shells/tide-island.png" alt="Tide Island" width="260">
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -80,11 +178,11 @@ Shellverse provides a centralized interface for managing the environment.
 
 | Appearance | Keybinds |
 |---|---|
-| ![Appearance](assets/ui/appearance.png) | ![Binds](assets/ui/binds.png) |
+| <img src="assets/ui/appearance.png" alt="Appearance" width="300"> | <img src="assets/ui/binds.png" alt="Binds" width="300"> |
 
 | Shell Switcher | Updates |
 |---|---|
-| ![Switcher](assets/ui/switcher.png) | ![Updates](assets/ui/updates.png) |
+| <img src="assets/ui/switcher.png" alt="Switcher" width="300"> | <img src="assets/ui/updates.png" alt="Updates" width="300"> |
 
 ---
 

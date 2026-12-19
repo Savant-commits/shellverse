@@ -1,113 +1,248 @@
 # Shellverse
 
-**One Hyprland desktop, six shells.** Install, switch, update and configure them from a single window.
+> **One place to manage all your Quickshells.**
 
-Created by **Vasanth** ([@Savant-commits](https://github.com/Savant-commits)), a software engineer working across AI systems, trading tools and Linux desktops. Vasanth designed and built Shellverse: the shell switcher, the updater with rollback, the installer and the settings window. Other projects: FridayM2 (a local-first AI assistant for Linux) and Equity Trace (a trading journal). More on the [profile page](https://github.com/Savant-commits/Vasanth).
+Shellverse is a centralized manager for running, switching, updating, and maintaining multiple [Quickshell](https://github.com/quickshell-mirror/quickshell) shells from a single environment.
 
-## Features
-- Switch shells from an icon grid; each shell gets its own keybinds
-- Add your own shell from a git link, with its own keybinds file and icon, and uninstall it again
-- Check, update and roll back the git-based shells
-- Edit general and shell keybinds, with conflict checks
-- Change gaps, borders, rounding, opacity, blur, shadows and animations
-- Three themes: Violet, Graphite, Ocean
+Instead of treating each shell as a separate setup, Shellverse brings them together under one unified management layer.
 
-## Shells and their authors
-Shellverse does not contain any of these shells. The installer downloads each one from its repository, and each stays under its own license. All credit for them belongs to their authors and contributors. Please star and support their work.
+<p align="center">
+  <img src="assets/hero/hero.png" alt="Shellverse">
+</p>
 
-| Shell | Author | Source |
-|---|---|---|
-| Noctalia | noctalia-dev; legacy v4 build from DBeidachazi's fork | [noctalia-dev](https://github.com/noctalia-dev/noctalia-shell), [fork used](https://github.com/DBeidachazi/noctalia-shell) |
-| Illogical Impulse | end-4 | [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) |
-| Tide Island | enhaoswen | [enhaoswen/Tide-island](https://github.com/enhaoswen/Tide-island) |
-| Caelestia | caelestia-dots | [caelestia-dots/shell](https://github.com/caelestia-dots/shell) |
-| Serpantinum | ilyamiro | [ilyamiro/serpantinum](https://github.com/ilyamiro/serpantinum) |
-| Dux Shell | duxlabs-dev | [duxlabs-dev/dux-shell](https://github.com/duxlabs-dev/dux-shell) |
+---
 
-Built on [Hyprland](https://hypr.land) and [Quickshell](https://quickshell.org).
+## ✨ Features
 
-## Requirements
-- Arch Linux, a normal user with `sudo`, and internet access
-- Hyprland using the Lua config (`~/.config/hypr/hyprland.lua`). Log in to Hyprland once before installing.
-- Several GB of free disk space and time for source builds
-- In a virtual machine, 3D acceleration enabled
+- 🖥️ **Multi-Shell Management**  
+  Manage multiple Quickshell configurations from one place.
 
-## Install
+- 🔄 **Instant Shell Switching**  
+  Switch between installed shells without changing your primary desktop configuration.
+
+- 📦 **Shell Updates**  
+  Keep individual shells updated directly from their upstream repositories.
+
+- 🎯 **Version / Commit Selection**  
+  Update a shell to a specific commit or tag when you need a particular version.
+
+- ↩️ **Rollback**  
+  Return to a previous commit whenever an update breaks something. Because software occasionally enjoys betrayal.
+
+- ⚙️ **Centralized Configuration**  
+  Manage Shellverse-related settings without modifying every shell individually.
+
+- 🧩 **Independent Shells**  
+  Each shell remains its own upstream project and repository.
+
+---
+
+## 🐚 Supported Shells
+
+| Shell | Status |
+|---|---|
+| Caelestia | 🟢 Supported |
+| Dux | 🟢 Supported |
+| Illogical Impulse | 🟢 Supported |
+| Noctalia | 🟢 Supported |
+| Serpantinum | 🟢 Supported |
+| Tide Island | 🟢 Supported |
+
+More shells can be added without changing the core architecture.
+
+---
+
+## 🎨 Shell Showcase
+
+### Caelestia
+![Caelestia](assets/shells/caelestia.png)
+
+### Dux
+![Dux](assets/shells/dux.png)
+
+### Illogical Impulse
+![Illogical Impulse](assets/shells/illogical-impulse.png)
+
+### Noctalia
+![Noctalia](assets/shells/noctalia.png)
+
+### Serpantinum
+![Serpantinum](assets/shells/serpantinum.png)
+
+### Tide Island
+![Tide Island](assets/shells/tide-island.png)
+
+---
+
+## 🖥️ Interface
+
+Shellverse provides a centralized interface for managing the environment.
+
+| Appearance | Keybinds |
+|---|---|
+| ![Appearance](assets/ui/appearance.png) | ![Binds](assets/ui/binds.png) |
+
+| Shell Switcher | Updates |
+|---|---|
+| ![Switcher](assets/ui/switcher.png) | ![Updates](assets/ui/updates.png) |
+
+---
+
+## 🔄 Update & Rollback
+
+Shellverse is designed around **Git-based shell management**.
+
+A shell can be:
+
+```text
+Update
+   ↓
+Latest upstream version
+```
+
+or pinned to a specific version:
+
+```text
+Repository
+   ├── Latest
+   ├── Tag
+   └── Commit
+          ↓
+      Selected version
+```
+
+If an update causes problems:
+
+```text
+Current version
+      ↓
+   Rollback
+      ↓
+Previous working version
+```
+
+This allows experimentation without permanently losing a known-good configuration.
+
+---
+
+## 🏗️ Architecture
+
+Shellverse acts as the management layer while the individual shells remain independent.
+
+```text
+                         Shellverse
+                             │
+              ┌──────────────┼──────────────┐
+              │              │              │
+          Switching       Updates        Settings
+              │              │              │
+              └──────────────┼──────────────┘
+                             │
+        ┌────────────┬───────┴───────┬────────────┐
+        │            │               │            │
+    Caelestia       Dux       Illogical       Noctalia
+                                Impulse
+        │            │               │            │
+        └────────────┴───────┬───────┴────────────┘
+                             │
+                    Quickshell Environment
+```
+
+Shellverse does **not** attempt to replace the individual shell projects. It manages them.
+
+---
+
+## 🚀 Installation
+
+> Installation instructions are currently being finalized.
+
+### Requirements
+
+- Linux
+- [Quickshell](https://github.com/quickshell-mirror/quickshell)
+- Git
+- A compatible Wayland compositor
+- One or more supported Quickshell configurations
+
+---
+
+## ⚡ Usage
+
+After installation, Shellverse provides a central interface for:
+
+```text
+Shellverse
+│
+├── Shells
+│   ├── Launch
+│   ├── Switch
+│   └── Manage
+│
+├── Updates
+│   ├── Update
+│   ├── Commit
+│   ├── Tag
+│   └── Rollback
+│
+└── Settings
+    ├── Appearance
+    └── Keybinds
+```
+
+---
+
+## 🛠️ Development
+
+Clone the repository:
+
 ```bash
-sudo pacman -Syu
-sudo pacman -S --needed git
 git clone https://github.com/Savant-commits/shellverse.git
 cd shellverse
-./install.sh --dry-run    # preview, changes nothing
-./install.sh              # choose shells from the menu
-```
-If the repository is private, install `github-cli`, run `gh auth login`, then `gh repo clone shellverse`.
-
-To install only some shells: `./install.sh noctalia caelestia`. Ids: `noctalia`, `illogical`, `tide`, `caelestia`, `serpantinum`, `dux`.
-
-The installer adds `yay` if missing, installs the packages the chosen shells need, clones them into `~/.local/share/shellverse/shells` at pinned versions, builds them and writes their keybinds. It is safe to run again after a failure.
-
-### What each shell needs extra
-| Shell | How it is set up |
-|---|---|
-| Noctalia | Runs on `noctalia-qs-legacy-v4` |
-| Illogical Impulse | Copied to `~/.config/quickshell/ii`; adds hypridle, hyprlock, hyprpicker, hyprshot, hyprsunset and related tools |
-| Tide Island | Built with CMake |
-| Caelestia | Built with CMake, with a private `quickshell-git`; adds `caelestia-cli`, `libcava`, `qt6-m3shapes-git` |
-| Serpantinum | Uses the same private `quickshell-git` |
-| Dux Shell | Built with Go; adds `dux-qt-base` |
-
-## Use
-Open Shellverse with **SUPER + CTRL + ALT + U**.
-
-| Key | Action |
-|---|---|
-| Arrows, Enter | Choose and switch shell |
-| 1–9 | Quick switch |
-| A, I, Delete | Add a shell; change icon or uninstall an added shell |
-| Tab | Next page |
-| Updates, Binds, Appearance | Up/Down select, Left/Right change button or value, Enter run or edit |
-| R | Remove the running shell (Shells page), re-check (Updates page) |
-| Shift + R | Reload Shellverse |
-| Esc | Close |
-
-The last shell is restored at login. Shell and tab icons are included. To replace one, put your own PNG with the same name in `~/.config/shellverse/icons/`.
-
-## Add your own shell
-Choose **Add shell** on the Shells tab, paste a git link and give it a name. Shellverse clones it and suggests packages, build commands, a start command and a binds file. Detection is a guess: read and edit them. Nothing from the repo runs until you confirm, and the install runs in a terminal. Added shells are recorded in `~/.config/shellverse/added.json`, which `install.sh` never rewrites.
-
-## Shell Updates
-Every git-based shell is a versioned thing, not just a `git pull`. In the Updates tab press **Versions** (or `V`) on a shell to update to the latest version, a tag, a commit or a branch, or to restore any revision the shell has been on. Each choice shows a preview first: the commits and files that change, local edits that would be affected, and compatibility warnings.
-
-```
-shellverse update caelestia                    # latest, with a preview and a confirmation
-shellverse update caelestia --commit 84d12ab   # short or full hash
-shellverse update caelestia --tag v1.4.4       # any tag, not only version numbers
-shellverse update caelestia --branch dev
-shellverse rollback caelestia                  # back to the previous revision
-shellverse rollback caelestia --commit 9f21c7a # or any recorded one
-shellverse history caelestia                   # every revision, current and known good marked
-shellverse versions caelestia --kind tags      # or commits, branches; --filter text, --refresh
-shellverse check-updates                       # all shells; add --offline to skip the network
 ```
 
-- **Exact versions.** A commit or tag is checked out as itself (detached HEAD). "Update to latest" later returns to the branch the shell was following.
-- **History and rollback.** Each shell has a history in `~/.local/state/shell-updater/versions/<id>.json`. Rollback walks back one step at a time, or restore any listed revision.
-- **Known good.** A revision is marked known good when its build and health checks pass (and, for shells you add, when they started and stayed up).
-- **Local changes.** An update stops if the repo has uncommitted edits. You can stash them: a copy is saved as a patch first and they are re-applied afterwards. Nothing is discarded.
-- **Failures.** If checkout, build, health check or start test fails, the previous revision and installed files are restored and the error is shown with the log (`shellverse log caelestia`, or the Log tab). `--keep-failed` leaves the failed revision in place for inspection.
-- **Limits.** Updates happen in the existing clone (the working copy changes while the build runs; it is restored on failure, but it is not a side-by-side install). Compatibility checks are best-effort: they read version requirements from the README and CMake file of the target revision.
+Development documentation will be added as the project evolves.
 
-Run the tests with `python3 -m unittest discover -s tests`.
+---
 
-## Not included
-Your personal binds, appearance, wallpapers, plugins, GPU drivers, apps, and personal tools that no shell needs. Network settings are not changed.
+## 🗺️ Roadmap
 
-## Troubleshooting
-- **A shell fails to install:** fix the first error shown and run `./install.sh <id>` again.
-- **A shell does not start:** check `~/.cache/shell-switcher/<id>.log`.
-- **The window does not open:** run `qs -p ~/.config/quickshell/shellverse/shell.qml` and read the error.
-- **Undo a config change:** replaced files are saved in `~/.local/state/shellverse/`.
+- [x] Multi-shell support
+- [x] Shell switching
+- [x] Shell update management
+- [x] Commit-based version selection
+- [x] Rollback support
+- [ ] Automatic backup system
+- [ ] Shell health checks
+- [ ] Dependency detection
+- [ ] Update preview / changelog viewer
+- [ ] More shell integrations
+- [ ] Improved recovery tools
 
-## Status
-Developed on the author's Arch machine. A from-scratch install has not been verified yet.
+---
+
+## 🤝 Contributing
+
+Contributions, bug reports, shell integrations, and feature ideas are welcome.
+
+See `CONTRIBUTING.md` for development guidelines.
+
+---
+
+## 📜 License
+
+See `LICENSE` for licensing information.
+
+---
+
+## ⭐ Credits
+
+Shellverse builds on the work of the developers and communities behind the individual Quickshell projects it manages.
+
+Special thanks to the developers of the supported shells and the [Quickshell](https://github.com/quickshell-mirror/quickshell) project.
+
+---
+
+<p align="center">
+  <b>Shellverse</b><br>
+  One place. Multiple shells. Complete control.
+</p>

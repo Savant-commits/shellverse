@@ -303,12 +303,6 @@ Development documentation will be added as the project evolves.
 - [x] Shell update management
 - [x] Commit-based version selection
 - [x] Rollback support
-- [ ] Automatic backup system
-- [ ] Shell health checks
-- [ ] Dependency detection
-- [ ] Update preview / changelog viewer
-- [ ] More shell integrations
-- [ ] Improved recovery tools
 
 ---
 

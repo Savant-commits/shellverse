@@ -1,35 +1,3 @@
-
-
-https://github.com/user-attachments/assets/49ca3300-86b8-44ac-a222-799121d7f1ff
-
-
-
-https://github.com/user-attachments/assets/ada89757-c86a-4be2-bb86-5f9af1329083
-
-
-
-https://github.com/user-attachments/assets/35eefc60-6f4d-40ff-9023-9f04d577eae9
-
-
-
-https://github.com/user-attachments/assets/b7afd1f2-b884-45ea-8836-d1d95cd05a4a
-
-
-
-
-
-
-
-https://github.com/user-attachments/assets/987f0584-b317-4d2a-afa6-2f882638566b
-
-
-
-https://github.com/user-attachments/assets/823405e5-98a7-4db9-b636-e55e7022b542
-
-
-
-
-
 # Shellverse
 
 > **One place to manage all your Quickshells.**
@@ -59,7 +27,7 @@ Instead of treating each shell as a separate setup, Shellverse brings them toget
 
 **Caelestia**
 
-<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/caelestia.mp4" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/49ca3300-86b8-44ac-a222-799121d7f1ff
 
 </td>
 </tr>
@@ -68,14 +36,14 @@ Instead of treating each shell as a separate setup, Shellverse brings them toget
 
 **Dux**
 
-<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/dux.mp4" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/ada89757-c86a-4be2-bb86-5f9af1329083
 
 </td>
 <td width="50%" align="center">
 
 **Illogical Impulse**
 
-<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/illogical-impulse.mp4" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/35eefc60-6f4d-40ff-9023-9f04d577eae9
 
 </td>
 </tr>
@@ -84,14 +52,14 @@ Instead of treating each shell as a separate setup, Shellverse brings them toget
 
 **Noctalia**
 
-<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/noctalia.mp4" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/b7afd1f2-b884-45ea-8836-d1d95cd05a4a
 
 </td>
 <td width="50%" align="center">
 
 **Serpantinum**
 
-<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/serpantinum.mp4" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/987f0584-b317-4d2a-afa6-2f882638566b
 
 </td>
 </tr>
@@ -100,7 +68,7 @@ Instead of treating each shell as a separate setup, Shellverse brings them toget
 
 **Tide Island**
 
-<video src="https://raw.githubusercontent.com/Savant-commits/shellverse/main/assets/videos/tide-island.mp4" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/823405e5-98a7-4db9-b636-e55e7022b542
 
 </td>
 <td width="50%"></td>

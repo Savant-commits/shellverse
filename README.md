@@ -14,66 +14,33 @@ Instead of treating each shell as a separate setup, Shellverse brings them toget
 
 ## 🎬 Shellverse in Action
 
-<table>
-<tr>
-<td width="50%" align="center">
+<h3 align="center">Shellverse</h3>
 
-**Shellverse**
+https://github.com/user-attachments/assets/c91ce121-22a9-448f-9daa-759db03cddcf
 
-<video src="https://github.com/user-attachments/assets/c91ce121-22a9-448f-9daa-759db03cddcf" controls muted loop width="100%"></video>
+<h3 align="center">Caelestia</h3>
 
-</td>
-<td width="50%" align="center">
+https://github.com/user-attachments/assets/823405e5-98a7-4db9-b636-e55e7022b542
 
-**Caelestia**
+<h3 align="center">Dux</h3>
 
-<video src="https://github.com/user-attachments/assets/49ca3300-86b8-44ac-a222-799121d7f1ff" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/987f0584-b317-4d2a-afa6-2f882638566b
 
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
+<h3 align="center">Illogical Impulse</h3>
 
-**Dux**
+https://github.com/user-attachments/assets/ada89757-c86a-4be2-bb86-5f9af1329083
 
-<video src="https://github.com/user-attachments/assets/987f0584-b317-4d2a-afa6-2f882638566b" controls muted loop width="100%"></video>
+<h3 align="center">Noctalia</h3>
 
-</td>
-<td width="50%" align="center">
+https://github.com/user-attachments/assets/49ca3300-86b8-44ac-a222-799121d7f1ff
 
-**Illogical Impulse**
+<h3 align="center">Serpantinum</h3>
 
-<video src="https://github.com/user-attachments/assets/ada89757-c86a-4be2-bb86-5f9af1329083" controls muted loop width="100%"></video>
+https://github.com/user-attachments/assets/b7afd1f2-b884-45ea-8836-d1d95cd05a4a
 
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
+<h3 align="center">Tide Island</h3>
 
-**Noctalia**
-
-<video src="https://github.com/user-attachments/assets/35eefc60-6f4d-40ff-9023-9f04d577eae9" controls muted loop width="100%"></video>
-
-</td>
-<td width="50%" align="center">
-
-**Serpantinum**
-
-<video src="https://github.com/user-attachments/assets/b7afd1f2-b884-45ea-8836-d1d95cd05a4a" controls muted loop width="100%"></video>
-
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
-
-**Tide Island**
-
-<video src="https://github.com/user-attachments/assets/823405e5-98a7-4db9-b636-e55e7022b542" controls muted loop width="100%"></video>
-
-</td>
-<td width="50%"></td>
-</tr>
-</table>
+https://github.com/user-attachments/assets/35eefc60-6f4d-40ff-9023-9f04d577eae9
 
 ---
 
